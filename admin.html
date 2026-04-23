@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ - Лесная Кофейня</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: system-ui, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #0f1a14 0%, #1e2c22 50%, #0a1418 100%);
+      color: #f0e6d2;
+      min-height: 100vh;
+    }
+    .header {
+      text-align: center;
+      padding: 25px 20px;
+      background: rgba(15, 26, 20, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 183, 140, 0.35);
+    }
+    .header h1 { font-size: clamp(2.4rem, 8vw, 3.8rem); color: #d4b78c; }
+
+    .main-button {
+      display: block;
+      width: 90%;
+      max-width: 420px;
+      margin: 100px auto 0;
+      padding: 28px;
+      background: linear-gradient(135deg, #6d4c41, #a67c5d);
+      color: #1a2a1e;
+      border: none;
+      border-radius: 30px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 15px 45px rgba(166, 124, 93, 0.6);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.92);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: rgba(26, 42, 30, 0.98);
+      border: 3px solid #d4b78c;
+      border-radius: 28px;
+      width: 94%;
+      max-width: 680px;
+      padding: 25px;
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .stat-card {
+      background: rgba(45,59,47,0.85);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      border-left: 6px solid #d4b78c;
+    }
+
+    .stat-number {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #d4b78c;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: #d4b78c;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px;
+      background: rgba(45,59,47,0.9);
+      border: 2px solid #d4b78c;
+      border-radius: 18px;
+      color: #f0e6d2;
+      font-size: 1rem;
+    }
+
+    .image-preview {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 18px;
+      margin: 10px 0;
+      border: 2px solid #d4b78c;
+    }
+
+    .menu-item-admin {
+      display: flex;
+      gap: 15px;
+      background: rgba(45,59,47,0.8);
+      padding: 14px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .menu-item-admin img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .big-btn {
+      width: 100%;
+      padding: 16px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 22px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Админ-панель</h1>
+  </div>
+
+  <button class="main-button" id="openAdminBtn">🔑 Открыть админ-панель</button>
+
+  <div class="modal" id="adminModal">
+    <div class="modal-content">
+
+      <!-- Логин -->
+      <div id="adminLoginScreen">
+        <h2 style="text-align:center; margin-bottom:25px;">Админ-панель</h2>
+        <input type="password" id="adminPassword" placeholder="Введите пароль" 
+               style="width:100%; padding:18px; margin:20px 0; border-radius:22px; border:2px solid #d4b78c; background:rgba(45,59,47,0.9); color:#f0e6d2;">
+        <button id="adminLoginBtn" class="big-btn" style="background:#d4b78c; color:#1a2a1e;">Войти</button>
+        <p style="text-align:center; margin-top:20px; color:#a89c7e;">Пароль: <strong>admin123</strong></p>
+      </div>
+
+      <!-- Основная панель -->
+      <div id="adminMainScreen" style="display:none;">
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-number" id="totalOrders">0</div><div>Всего заказов</div></div>
+          <div class="stat-card"><div class="stat-number" id="inWork">0</div><div>В работе</div></div>
+          <div class="stat-card"><div class="stat-number" id="popularItem">—</div><div>Популярное</div></div>
+          <div class="stat-card"><div class="stat-number" id="totalRevenue">0 ₽</div><div>Сумма за день</div></div>
+        </div>
+
+        <h3 style="margin:35px 0 15px 5px; color:#d4b78c;">Добавить / Редактировать позицию</h3>
+        
+        <div class="form-group">
+          <label>Название позиции</label>
+          <input type="text" id="newName" placeholder="Например: Латте с ванилью">
+        </div>
+        <div class="form-group">
+          <label>Цена (₽)</label>
+          <input type="number" id="newPrice" placeholder="290">
+        </div>
+        <div class="form-group">
+          <label>Категория</label>
+          <select id="newCategory">
+            <option value="coffee">Кофе</option>
+            <option value="dessert">Десерты</option>
+            <option value="pastries">Выпечка</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Описание</label>
+          <textarea id="newDesc" rows="3" placeholder="Классический латте с добавлением ванильного сиропа..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>КБЖУ (на порцию)</label>
+          <input type="text" id="newNutrition" placeholder="К: 300мл Б: 10г Ж: 12г У: 15г">
+        </div>
+        <div class="form-group">
+          <label>Изображение</label>
+          <input type="file" id="newImage" accept="image/*">
+          <img id="imagePreview" class="image-preview" style="display:none;">
+        </div>
+
+        <button onclick="addOrUpdateItem()" class="big-btn" style="background:#2e7d32;">Сохранить позицию</button>
+
+        <h3 style="margin:40px 0 15px 5px; color:#d4b78c;">Текущее меню</h3>
+        <div id="adminMenuList"></div>
+
+        <button id="adminLogoutBtn" class="big-btn" style="background:#8b5a2b; margin-top:30px;">Выйти</button>
+      </div>
+
+      <button id="closeAdminModal" class="big-btn" style="background:#555; margin-top:15px;">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    let menuItems = [];
+    let editingIndex = -1; // -1 = добавление новой позиции
+
+    // ==================== ЛОГИН ====================
+    document.getElementById('openAdminBtn').addEventListener('click', () => {
+      document.getElementById('adminModal').style.display = 'flex';
+    });
+
+    document.getElementById('closeAdminModal').addEventListener('click', () => {
+      document.getElementById('adminModal').style.display = 'none';
+    });
+
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      if (document.getElementById('adminPassword').value === "admin123") {
+        document.getElementById('adminLoginScreen').style.display = 'none';
+        document.getElementById('adminMainScreen').style.display = 'block';
+        loadMenu();
+        updateStats();
+      } else {
+        alert("Неверный пароль!\n\nИспользуйте: admin123");
+      }
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => location.reload());
+
+    // ==================== ЗАГРУЗКА МЕНЮ ====================
+    function loadMenu() {
+      const saved = localStorage.getItem('fullMenuItems');
+      menuItems = saved ? JSON.parse(saved) : [];
+      renderMenuList();
+    }
+
+    // ==================== ПРЕВЬЮ ИЗОБРАЖЕНИЯ ====================
+    document.getElementById('newImage').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById('imagePreview').src = ev.target.result;
+        document.getElementById('imagePreview').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ==================== СОХРАНЕНИЕ / ОБНОВЛЕНИЕ ПОЗИЦИИ ====================
+    window.addOrUpdateItem = function() {
+      const name = document.getElementById('newName').value.trim();
+      const price = parseInt(document.getElementById('newPrice').value);
+      const category = document.getElementById('newCategory').value;
+      const desc = document.getElementById('newDesc').value.trim();
+      const nutrition = document.getElementById('newNutrition').value.trim();
+      const imageInput = document.getElementById('newImage');
+
+      if (!name || !price) {
+        alert("Название и цена обязательны!");
+        return;
+      }
+
+      let imgBase64 = './images/default.jpg';
+
+      if (imageInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imgBase64 = e.target.result;
+          saveItem(name, price, category, desc, nutrition, imgBase64);
+        };
+        reader.readAsDataURL(imageInput.files[0]);
+      } else {
+        saveItem(name, price, category, desc, nutrition, imgBase64);
+      }
+    };
+
+    function saveItem(name, price, category, desc, nutrition, imgBase64) {
+      const newItem = {
+        name: name,
+        type: category,
+        img: imgBase64,
+        desc: desc || "Описание отсутствует",
+        nutrition: nutrition || "КБЖУ не указано",
+        price: price
+      };
+
+      if (editingIndex >= 0) {
+        // Редактирование
+        menuItems[editingIndex] = newItem;
+        editingIndex = -1;
+      } else {
+        // Добавление
+        menuItems.unshift(newItem);
+      }
+
+      localStorage.setItem('fullMenuItems', JSON.stringify(menuItems));
+
+      // Обновляем доступность
+      let availability = JSON.parse(localStorage.getItem('menuAvailability') || '{}');
+      availability[name] = true;
+      localStorage.setItem('menuAvailability', JSON.stringify(availability));
+
+      alert(`Позиция "${name}" успешно сохранена!`);
+      resetForm();
+      renderMenuList();
+      updateStats();
+    }
+
+    function resetForm() {
+      document.getElementById('newName').value = '';
+      document.getElementById('newPrice').value = '';
+      document.getElementById('newDesc').value = '';
+      document.getElementById('newNutrition').value = '';
+      document.getElementById('newImage').value = '';
+      document.getElementById('imagePreview').style.display = 'none';
+      editingIndex = -1;
+    }
+
+    // ==================== ОТОБРАЖЕНИЕ СПИСКА МЕНЮ ====================
+    function renderMenuList() {
+      const container = document.getElementById('adminMenuList');
+      container.innerHTML = '';
+
+      menuItems.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'menu-item-admin';
+        div.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div style="flex:1;">
+            <strong>${item.name}</strong> — ${item.price} ₽<br>
+            <small>${item.desc}</small><br>
+            <small style="color:#d4b78c;">${item.nutrition}</small>
+          </div>
+          <div>
+            <button onclick="editItem(${index})" style="background:#1976d2; color:white; border:none; padding:8px 14px; border-radius:12px; margin-right:6px;">Изменить</button>
+            <button onclick="deleteItem(${index})" style="background:#c62828; color:white; border:none; padding:8px 14px; border-radius:12px;">Удалить</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.editItem = function(index) {
+      const item = menuItems[index];
+      editingIndex = index;
+
+      document.getElementById('newName').value = item.name;
+      document.getElementById('newPrice').value = item.price;
+      document.getElementById('newCategory').value = item.type;
+      document.getElementById('newDesc').value = item.desc || '';
+      document.getElementById('newNutrition').value = item.nutrition || '';
+      
+      if (item.img && item.img.startsWith('data:image')) {
+        document.getElementById('imagePreview').src = item.img;
+        document.getElementById('imagePreview').style.display = 'block';
+      }
+    };
+
+    window.deleteItem = function(index) {
+      if (confirm(`Удалить позицию "${menuItems[index].name}"?`)) {
+        const name = menuItems[index].name;
+        menuItems.splice(index, 1);
+        localStorage.setItem('fullMenuItems', JSON.stringify(menuItems));
+
+        let availability = JSON.parse(localStorage.getItem('menuAvailability') || '{}');
+        delete availability[name];
+        localStorage.setItem('menuAvailability', JSON.stringify(availability));
+
+        renderMenuList();
+      }
+    };
+
+    // ==================== СТАТИСТИКА ====================
+    function updateStats() {
+      const staffOrders = JSON.parse(localStorage.getItem('staffOrders') || '[]');
+      document.getElementById('totalOrders').textContent = staffOrders.length;
+      document.getElementById('inWork').textContent = staffOrders.filter(o => o.status === 'cooking').length;
+      
+      const totalRevenue = staffOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+      document.getElementById('totalRevenue').textContent = totalRevenue + " ₽";
+
+      // Популярная позиция
+      const freq = {};
+      staffOrders.forEach(order => {
+        const items = order.items.split(', ');
+        items.forEach(str => {
+          const name = str.split(' ×')[0].trim();
+          freq[name] = (freq[name] || 0) + 1;
+        });
+      });
+      let popular = "—";
+      if (Object.keys(freq).length > 0) {
+        popular = Object.keys(freq).reduce((a, b) => freq[a] > freq[b] ? a : b);
+      }
+      document.getElementById('popularItem').textContent = popular;
+    }
+
+    setInterval(updateStats, 3000);
+
+    console.log("Админ-панель с сохранением изображений в base64 готова");
+  </script>
+</body>
+</html>

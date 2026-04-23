@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лесная Кофейня - Все приложения</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f1a14, #1e2c22);
+      color: #f0e6d2;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+      padding: 50px;
+    }
+    h1 { color: #d4b78c; margin-bottom: 40px; }
+    .btn {
+      display: block;
+      width: 320px;
+      margin: 20px auto;
+      padding: 20px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 25px;
+      color: #1a2a1e;
+      transition: 0.3s;
+    }
+    .btn-client { background: linear-gradient(135deg, #8b5a2b, #d4b78c); }
+    .btn-staff  { background: linear-gradient(135deg, #1976d2, #4fc3f7); }
+    .btn-admin  { background: linear-gradient(135deg, #6d4c41, #a67c5d); }
+    .btn:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <h1>Лесная Кофейня</h1>
+  <p style="margin-bottom:40px; font-size:1.2rem;">Выберите приложение для работы</p>
+
+  <a href="client.html" class="btn btn-client">👤 Клиентское приложение</a>
+  <a href="staff.html"  class="btn btn-staff">🛠️ Панель персонала (Staff)</a>
+  <a href="admin.html"  class="btn btn-admin">🔧 Админ-панель</a>
+
+  <p style="margin-top:60px; color:#a89c7e; font-size:0.9rem;">
+    Все приложения связаны через localStorage.<br>
+    Изменения в админке сразу видны в клиенте и у персонала.
+  </p>
+</body>
+</html>

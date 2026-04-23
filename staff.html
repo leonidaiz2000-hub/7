@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff - Лесная Кофейня</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f1a14 0%, #1e2c22 50%, #0a1418 100%);
+      color: #f0e6d2;
+      min-height: 100vh;
+    }
+
+    .header {
+      text-align: center;
+      padding: 25px 20px;
+      background: rgba(15, 26, 20, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 183, 140, 0.35);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header h1 {
+      font-size: clamp(2.4rem, 8vw, 3.8rem);
+      color: #d4b78c;
+    }
+
+    .main-button {
+      display: block;
+      width: 90%;
+      max-width: 420px;
+      margin: 100px auto 0;
+      padding: 28px;
+      background: linear-gradient(135deg, #8b5a2b, #d4b78c);
+      color: #1a2a1e;
+      border: none;
+      border-radius: 30px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 15px 45px rgba(212, 183, 140, 0.6);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.92);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: rgba(26, 42, 30, 0.98);
+      border: 3px solid #d4b78c;
+      border-radius: 28px;
+      width: 94%;
+      max-width: 560px;
+      padding: 25px;
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+
+    .tabs {
+      display: flex;
+      margin: 20px 0 15px;
+      border-bottom: 2px solid rgba(212,183,140,0.4);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px 8px;
+      background: none;
+      border: none;
+      color: #d4b78c;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      border-bottom: 4px solid #d4b78c;
+      color: #f0e6d2;
+    }
+
+    .order-card {
+      background: rgba(45,59,47,0.85);
+      padding: 18px;
+      border-radius: 20px;
+      margin-bottom: 15px;
+      border-left: 6px solid #1976d2;
+    }
+
+    .control-btn {
+      padding: 12px 20px;
+      margin: 6px 4px;
+      border: none;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-pause { background: #c62828; color: white; }
+    .btn-resume { background: #2e7d32; color: white; }
+    .btn-status { background: #1976d2; color: white; }
+
+    .big-btn {
+      width: 100%;
+      padding: 16px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 22px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .menu-item-staff {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(45,59,47,0.8);
+      padding: 14px 18px;
+      border-radius: 18px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Лесная Кофейня — Staff</h1>
+  </div>
+
+  <button class="main-button" id="openStaffBtn">
+    🛠️ Открыть панель персонала
+  </button>
+
+  <!-- STAFF МОДАЛЬНОЕ ОКНО -->
+  <div class="modal" id="staffModal">
+    <div class="modal-content">
+
+      <!-- Логин -->
+      <div id="staffLoginScreen">
+        <h2 style="text-align:center; margin-bottom:25px;">Панель персонала</h2>
+        <input type="password" id="staffPassword" placeholder="Введите пароль" 
+               style="width:100%; padding:18px; margin:20px 0; border-radius:22px; border:2px solid #d4b78c; background:rgba(45,59,47,0.9); color:#f0e6d2;">
+        <button id="staffLoginBtn" class="big-btn" style="background:#d4b78c; color:#1a2a1e;">Войти</button>
+        <p style="text-align:center; margin-top:20px; color:#a89c7e;">Пароль: <strong>1234</strong></p>
+      </div>
+
+      <!-- Основной интерфейс -->
+      <div id="staffMainScreen" style="display:none;">
+        <button id="globalPauseBtn" class="big-btn" style="background:#c62828;">⏸ Приостановить онлайн заказы</button>
+
+        <!-- Вкладки заказов -->
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="new">Новые</button>
+          <button class="tab-btn" data-tab="cooking">В работе</button>
+          <button class="tab-btn" data-tab="ready">Готово к выдаче</button>
+          <button class="tab-btn" data-tab="completed">Выдан</button>
+        </div>
+
+        <div id="staffOrdersContainer"></div>
+
+        <!-- Управление меню -->
+        <h3 style="margin:35px 0 15px 5px; color:#d4b78c;">Управление меню</h3>
+        <div id="staffMenuContainer"></div>
+
+        <button id="staffLogoutBtn" class="big-btn" style="background:#8b5a2b; margin-top:30px;">Выйти</button>
+      </div>
+
+      <button id="closeStaffModal" class="big-btn" style="background:#555; margin-top:15px;">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ДАННЫЕ ====================
+    let menuItems = [];
+    let orders = [];
+    let isGlobalPaused = false;
+
+    // Загрузка меню из админки
+    function loadMenuFromAdmin() {
+      const savedMenu = localStorage.getItem('fullMenuItems');
+      menuItems = savedMenu ? JSON.parse(savedMenu) : [];
+    }
+
+    // Загрузка заказов
+    function loadOrders() {
+      orders = JSON.parse(localStorage.getItem('staffOrders') || '[]');
+    }
+
+    // ==================== ЛОГИН ====================
+    document.getElementById('openStaffBtn').addEventListener('click', () => {
+      document.getElementById('staffModal').style.display = 'flex';
+    });
+
+    document.getElementById('closeStaffModal').addEventListener('click', () => {
+      document.getElementById('staffModal').style.display = 'none';
+    });
+
+    document.getElementById('staffLoginBtn').addEventListener('click', () => {
+      if (document.getElementById('staffPassword').value === "1234") {
+        document.getElementById('staffLoginScreen').style.display = 'none';
+        document.getElementById('staffMainScreen').style.display = 'block';
+        initStaffPanel();
+      } else {
+        alert("Неверный пароль!\n\nИспользуйте: 1234");
+      }
+    });
+
+    document.getElementById('staffLogoutBtn').addEventListener('click', () => {
+      document.getElementById('staffLoginScreen').style.display = 'block';
+      document.getElementById('staffMainScreen').style.display = 'none';
+      document.getElementById('staffPassword').value = '';
+    });
+
+    // ==================== ГЛОБАЛЬНАЯ ПАУЗА ====================
+    const globalPauseBtn = document.getElementById('globalPauseBtn');
+
+    globalPauseBtn.addEventListener('click', () => {
+      isGlobalPaused = !isGlobalPaused;
+      localStorage.setItem('globalPause', isGlobalPaused);
+
+      if (isGlobalPaused) {
+        globalPauseBtn.textContent = "▶ Возобновить онлайн заказы";
+        globalPauseBtn.style.background = "#2e7d32";
+      } else {
+        globalPauseBtn.textContent = "⏸ Приостановить онлайн заказы";
+        globalPauseBtn.style.background = "#c62828";
+      }
+    });
+
+    // ==================== РЕНДЕР МЕНЮ ДЛЯ ПЕРСОНАЛА ====================
+    function renderStaffMenu() {
+      const container = document.getElementById('staffMenuContainer');
+      container.innerHTML = '';
+
+      menuItems.forEach(item => {
+        const availability = JSON.parse(localStorage.getItem('menuAvailability') || '{}');
+        const isActive = availability[item.name] !== false;
+
+        const div = document.createElement('div');
+        div.className = 'menu-item-staff';
+        div.innerHTML = `
+          <div>
+            <strong>${item.name}</strong><br>
+            <small>${item.price} ₽</small>
+          </div>
+          <button class="control-btn ${isActive ? 'btn-pause' : 'btn-resume'}" 
+                  onclick="toggleItemAvailability('${item.name}')">
+            ${isActive ? '⏸ Остановить' : '▶ Возобновить'}
+          </button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.toggleItemAvailability = function(name) {
+      let availability = JSON.parse(localStorage.getItem('menuAvailability') || '{}');
+      availability[name] = !availability[name];
+      localStorage.setItem('menuAvailability', JSON.stringify(availability));
+      renderStaffMenu();
+    };
+
+    // ==================== РЕНДЕР ЗАКАЗОВ ====================
+    function renderStaffOrders(activeTab = 'new') {
+      loadOrders();
+
+      const container = document.getElementById('staffOrdersContainer');
+      container.innerHTML = '';
+
+      const filtered = orders.filter(order => order.status === activeTab);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#a89c7e; padding:40px;">Нет заказов в этой категории</p>`;
+        return;
+      }
+
+      filtered.forEach((order, globalIndex) => {
+        const realIndex = orders.findIndex(o => o.id === order.id);
+
+        const card = document.createElement('div');
+        card.className = 'order-card';
+        let statusHTML = '';
+
+        if (activeTab !== 'completed') {
+          let btnText = activeTab === 'new' ? 'В работу' : 
+                       activeTab === 'cooking' ? 'Готово к выдаче' : 'Выдан';
+          statusHTML = `<button class="control-btn btn-status" onclick="changeOrderStatus(${realIndex})">${btnText}</button>`;
+        }
+
+        card.innerHTML = `
+          <strong>#${order.id}</strong> — ${order.name}<br>
+          ${order.phone}<br><br>
+          ${order.items}<br>
+          <strong>Итого: ${order.total} ₽</strong><br><br>
+          ${statusHTML}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.changeOrderStatus = function(index) {
+      if (index < 0 || index >= orders.length) return;
+
+      const order = orders[index];
+
+      if (order.status === 'new') order.status = 'cooking';
+      else if (order.status === 'cooking') order.status = 'ready';
+      else if (order.status === 'ready') order.status = 'completed';
+
+      localStorage.setItem('staffOrders', JSON.stringify(orders));
+      
+      const currentTab = document.querySelector('.tab-btn.active').dataset.tab;
+      renderStaffOrders(currentTab);
+    };
+
+    // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+    function initStaffPanel() {
+      loadMenuFromAdmin();
+      loadOrders();
+      renderStaffMenu();
+      renderStaffOrders('new');
+
+      // Переключение вкладок
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderStaffOrders(btn.dataset.tab);
+        });
+      });
+    }
+
+    // Автообновление каждые 2 секунды
+    setInterval(() => {
+      if (document.getElementById('staffMainScreen').style.display === 'block') {
+        loadMenuFromAdmin();
+        renderStaffMenu();
+        const currentTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'new';
+        renderStaffOrders(currentTab);
+      }
+    }, 2000);
+
+    // Инициализация при старте
+    if (localStorage.getItem('globalPause') === null) localStorage.setItem('globalPause', 'false');
+    if (localStorage.getItem('menuAvailability') === null) {
+      let initAvail = {};
+      // Будет заполнено при первой загрузке меню из админки
+    }
+
+    console.log("Staff панель запущена с динамическим меню из админки");
+  </script>
+</body>
+</html>
